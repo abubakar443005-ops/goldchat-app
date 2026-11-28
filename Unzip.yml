@@ -1,1 +1,26 @@
+name: Unzip
 
+on:
+  push:
+    paths:
+      - 'goldchat.zip'
+  workflow_dispatch:
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip file
+        run: |
+          unzip -o goldchat.zip -d extracted
+          rm goldchat.zip
+          mv extracted/* . || true
+          rm -rf extracted
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add .
+          git commit -m "Unzip goldchat.zip" || echo "No changes"
+          git push
